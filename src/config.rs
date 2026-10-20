@@ -48,6 +48,9 @@ pub struct Config {
     pub disk_io: MetricConfig,
 
     #[serde(default)]
+    pub usb: UsbConfig,
+
+    #[serde(default)]
     pub log: LogConfig,
 }
 
@@ -127,6 +130,24 @@ impl Default for TimeConfig {
             enabled: true,
             cooldown_secs: 60,
             minutes: vec![0, 30],
+        }
+    }
+}
+
+/// USB hotplug configuration — no threshold, every newly attached device is reported.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct UsbConfig {
+    pub enabled: bool,
+    /// 0 = notify on every change; a larger value can hide a device attached during the cooldown.
+    pub cooldown_secs: u64,
+}
+
+impl Default for UsbConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            cooldown_secs: 0,
         }
     }
 }
@@ -442,6 +463,7 @@ impl Default for Config {
             temperature: default_temperature(),
             network: NetworkConfig::default(),
             disk_io: default_disk_io(),
+            usb: UsbConfig::default(),
             log: LogConfig::default(),
         };
         cfg.validate();
@@ -463,6 +485,7 @@ struct ConfigFile {
     temperature: Option<MetricConfig>,
     network: Option<NetworkConfig>,
     disk_io: Option<MetricConfig>,
+    usb: Option<UsbConfig>,
     log: Option<LogConfig>,
 }
 
@@ -480,6 +503,7 @@ impl From<ConfigFile> for Config {
             temperature: raw.temperature.unwrap_or_else(default_temperature),
             network: raw.network.unwrap_or_default(),
             disk_io: raw.disk_io.unwrap_or_else(default_disk_io),
+            usb: raw.usb.unwrap_or_default(),
             log: raw.log.unwrap_or_else(default_log),
         };
         cfg.validate();
@@ -573,6 +597,10 @@ pub fn generate_default_config(path: &std::path::Path) -> std::io::Result<()> {
             "threshold = 30.0\n",
             "critical = 80.0\n",
             "cooldown_secs = 60\n",
+            "\n",
+            "[usb]\n",
+            "enabled = true\n",
+            "cooldown_secs = 0\n",
             "\n",
             "[log]\n",
             "enabled = true\n",

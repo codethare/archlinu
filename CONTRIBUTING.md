@@ -32,7 +32,8 @@ src/
 │   ├── battery.rs    — Battery capacity checker
 │   ├── temperature.rs — CPU temperature checker
 │   ├── network.rs    — Network throughput checker
-│   └── time.rs       — Time reminder checker
+│   ├── time.rs       — Time reminder checker
+│   └── usb.rs        — USB hotplug checker
 tests/
 └── sema.rs           — Integration tests
 ```

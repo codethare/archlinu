@@ -57,6 +57,10 @@ impl Checker for Temperature {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, _sys: &SysSnapshot) -> Result<Option<Alert>, super::CheckerError> {
         self.components.refresh(false);
         let mut hottest: Option<(String, f32)> = None;

@@ -40,6 +40,10 @@ impl Checker for Network {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, _sys: &SysSnapshot) -> Result<Option<Alert>, super::CheckerError> {
         self.networks.refresh(false);
         let mut total_rx = 0u64;

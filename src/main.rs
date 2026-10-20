@@ -247,7 +247,8 @@ impl Monitor {
                     }
                     Ok(Ok(None)) => {
                         failures.remove(key);
-                        if sink.note_active(key, false) {
+                        let was_active = sink.note_active(key, false);
+                        if was_active && c.recovery_notification() {
                             pending.push(PendingAlert {
                                 key,
                                 cooldown: 0,

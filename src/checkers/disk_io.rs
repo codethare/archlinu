@@ -56,6 +56,10 @@ impl Checker for DiskIo {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, _sys: &SysSnapshot) -> Result<Option<Alert>, CheckerError> {
         let (iowait, total) = match Self::read_iowait() {
             Ok(v) => v,

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+- USB checker: desktop notification when a new USB device is attached, naming the device(s)
+  - Configured by `[usb]` (`enabled`, `cooldown_secs = 0` = notify on every change); devices present at startup are the baseline
+
 ### Performance
 - Event-driven main loop: dedicated signal thread wakes on HUP/TERM instead of polling every 100ms — negligible idle CPU, prompt shutdown
 - Default check interval raised 10s → 30s (per-cycle wakeups and reads cut ~3x)
@@ -12,6 +16,8 @@
 - Log/trace file handles cached; rotation check only on (re)open
 
 ### Fixed
+- Cooldown starts even when the notification fails to send — without a notification daemon an alert is no longer re-logged every cycle
+- Time: no more "✅ time back to normal" notification after every chime
 - Battery: alerts suppressed while charging/full (false low-battery warnings)
 - Temperature: blacklist-only sensor filter now catches ACPI/x86_pkg_temp sensors
 - Disk: symlinked mount points resolved via `fs::metadata` (container false positives)
@@ -19,6 +25,7 @@
 - Recovery notifications routed through Sink cooldown (no spam after grouped alerts)
 
 ### Changed
+- `Checker` trait: `recovery_notification()` — false by default so event checkers need no override, `true` for threshold checkers; the time chime no longer reports a recovery
 - `rust-toolchain.toml` pins stable toolchain
 - CI: `permissions: read-all`, shared cache prefix
 

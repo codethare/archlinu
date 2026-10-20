@@ -131,23 +131,22 @@ impl Sink {
         was && !is_active
     }
 
-    /// Send or print a notification. Returns true when notification was actually sent.
+    /// Send or print a notification. The cooldown starts whether or not delivery succeeds:
+    /// a missing notification daemon must not retry and re-log the same alert every cycle.
     fn emit(&mut self, key: &'static str, body: String, alert: &Alert, recovery: bool) {
         if self.dry_run {
             println!("    └─ {}", alert.summary);
             println!("       {body}");
             return;
         }
-        let ok = send_notification(&alert.summary, &body, alert.severity);
+        if recovery {
+            self.recovery_last_notified.insert(key, Instant::now());
+        } else {
+            self.last_notified.insert(key, Instant::now());
+        }
+        send_notification(&alert.summary, &body, alert.severity);
         if self.log_enabled {
             log::write(&alert.summary, &body);
-        }
-        if ok {
-            if recovery {
-                self.recovery_last_notified.insert(key, Instant::now());
-            } else {
-                self.last_notified.insert(key, Instant::now());
-            }
         }
     }
 

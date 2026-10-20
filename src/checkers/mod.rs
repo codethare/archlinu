@@ -7,6 +7,7 @@ pub mod network;
 pub mod swap;
 pub mod temperature;
 pub mod time;
+pub mod usb;
 
 use std::fmt;
 
@@ -79,6 +80,12 @@ pub trait Checker: Send {
     fn key(&self) -> &'static str;
     /// Notification cooldown in seconds
     fn cooldown_secs(&self) -> u64;
+    /// Whether returning to normal sends a recovery notification.
+    /// Threshold checkers opt in by returning true; event checkers (USB attach, time chime)
+    /// keep the false default — a one-off event has no "back to normal".
+    fn recovery_notification(&self) -> bool {
+        false
+    }
     /// Check: returns Some(Alert) if threshold exceeded, None otherwise
     fn check(&mut self, sys: &SysSnapshot) -> Result<Option<Alert>, CheckerError>;
     /// Dry-run one-line status text
@@ -87,7 +94,7 @@ pub trait Checker: Send {
 
 /// Consume Config and create enabled checkers (only those with enabled = true)
 pub fn all_checkers(cfg: Config) -> Vec<Box<dyn Checker>> {
-    let mut v: Vec<Box<dyn Checker>> = Vec::with_capacity(9);
+    let mut v: Vec<Box<dyn Checker>> = Vec::with_capacity(10);
     if cfg.disk.enabled {
         v.push(Box::new(disk::Disk::new(cfg.disk)));
     }
@@ -115,12 +122,16 @@ pub fn all_checkers(cfg: Config) -> Vec<Box<dyn Checker>> {
     if cfg.disk_io.enabled {
         v.push(Box::new(disk_io::DiskIo::new(cfg.disk_io)));
     }
+    if cfg.usb.enabled {
+        v.push(Box::new(usb::Usb::new(cfg.usb)));
+    }
     v
 }
 
 #[cfg(test)]
 mod tests {
-    use super::progress_bar;
+    use super::{all_checkers, progress_bar};
+    use crate::config::Config;
 
     #[test]
     fn progress_bar_clamps_and_rounds() {
@@ -129,5 +140,31 @@ mod tests {
         assert_eq!(progress_bar(50.0, 10), "▰▰▰▰▰▱▱▱▱▱");
         assert_eq!(progress_bar(150.0, 10), "▰▰▰▰▰▰▰▰▰▰");
         assert_eq!(progress_bar(-10.0, 10), "▱▱▱▱▱▱▱▱▱▱");
+    }
+
+    /// Every checker must be classified: a threshold condition reports recovery, a one-off
+    /// event does not. Adding a checker fails this test until it is listed here.
+    #[test]
+    fn recovery_notification_matches_checker_kind() {
+        let mut kinds: Vec<(&str, bool)> = all_checkers(Config::default())
+            .iter()
+            .map(|c| (c.key(), c.recovery_notification()))
+            .collect();
+        kinds.sort();
+        assert_eq!(
+            kinds,
+            [
+                ("battery", true),
+                ("cpu", true),
+                ("disk", true),
+                ("disk_io", true),
+                ("memory", true),
+                ("network", true),
+                ("swap", true),
+                ("temperature", true),
+                ("time", false),
+                ("usb", false),
+            ]
+        );
     }
 }

@@ -83,6 +83,12 @@ mod tests {
     }
 
     #[test]
+    fn recovery_notification_is_disabled() {
+        // A chime is a one-off event: "time back to normal" would be noise.
+        assert!(!TimeChecker::new(TimeConfig::default()).recovery_notification());
+    }
+
+    #[test]
     fn report_contains_time_format() {
         let t = TimeChecker::new(TimeConfig::default());
         let snap = SysSnapshot {

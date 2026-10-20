@@ -15,6 +15,7 @@ Arch Linux 系统资源监控守护工具。实时监控 CPU、内存、Swap、�
 | 温度 | > 80°C | CPU 组件温度（仅 CPU，不含 GPU/NVMe），显示最热传感器 |
 | 网络 | > 100 MB/s | 网络总吞吐量（RX + TX） |
 | 时间 | :00 / :30 | 每小时整点和半点报时提醒 |
+| USB | 新设备接入 | USB 设备接入时提示，通知内容包含设备名 |
 
 - 通知冷却：每个指标独立冷却，发送通知后冷却时间内不再重复
 - 通知显示**持续时长**（如"持续 5m30s"）
@@ -178,6 +179,10 @@ enabled = true
 threshold = 100.0
 cooldown_secs = 60
 
+[usb]
+enabled = true
+cooldown_secs = 0
+
 [log]
 enabled = true
 ```
@@ -194,6 +199,7 @@ enabled = true
 > `[metric]` 可以是 `cpu`、`memory`、`swap`、`battery`、`temperature`。
 > `[time]` 配置没有 `threshold` 字段。
 > `[network]` 的 `threshold` 单位是 **MB/s**（总吞吐量），非百分比。
+> `[usb]` 没有 `threshold`；`cooldown_secs = 0`（默认）表示每次变化都提示。
 
 ### 禁用某个指标
 

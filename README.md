@@ -17,6 +17,7 @@ A lightweight system resource monitoring daemon for Linux. It monitors CPU, memo
 | Temperature | > 80°C (⚠️) / > 95°C (🔴)  | CPU component temperature only (excludes GPU/NVMe). |
 | Network     | > 100 MB/s (⚠️) / > 500 MB/s (🔴) | Total network throughput (RX + TX). |
 | Time        | :00 / :30         | Chime on the hour and half-hour. |
+| USB         | new device        | Notify when a USB device is attached; the body names the device(s). |
 
 - Per-metric notification cooldown — no spam
 - **Two alert levels**: warning (⚠️) and **critical (🔴)** — configurable per metric
@@ -201,6 +202,10 @@ threshold = 100.0
 critical = 500.0
 cooldown_secs = 60
 
+[usb]
+enabled = true
+cooldown_secs = 0
+
 [log]
 enabled = true
 ```
@@ -219,6 +224,7 @@ enabled = true
 > `[metric]` can be `cpu`, `memory`, `swap`, `battery`, or `temperature`.
 > `[time]` has no `threshold` field.
 > `[network]` threshold is in **MB/s** (total throughput), not percentage.
+> `[usb]` has no `threshold`; `cooldown_secs = 0` (default) notifies on every change.
 
 ### Disabling a metric
 
@@ -270,7 +276,7 @@ This is useful for tweaking thresholds or enabling/disabling metrics on the fly.
 | [toml](https://crates.io/crates/toml) | TOML config parsing | 1.1 |
 | [signal-hook](https://crates.io/crates/signal-hook) | SIGHUP handler | 0.4 |
 
-Battery info is read directly from the Linux kernel sysfs (`/sys/class/power_supply/BAT*/capacity`) — zero extra dependencies.
+Battery and USB devices are read directly from the Linux kernel sysfs (`/sys/class/power_supply/BAT*/capacity`, `/sys/bus/usb/devices`) — zero extra dependencies.
 
 ## License
 

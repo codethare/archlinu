@@ -20,6 +20,10 @@ impl Checker for Cpu {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, sys: &SysSnapshot) -> Result<Option<Alert>, super::CheckerError> {
         let usage = sys.cpu_usage;
         if usage.is_nan() || usage <= self.cfg.threshold {

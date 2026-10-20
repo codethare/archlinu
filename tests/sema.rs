@@ -21,6 +21,7 @@ fn dry_run_output_contains_all_metrics() {
     assert!(stdout.contains("Time"), "output should show Time metric");
     assert!(stdout.contains("Temp"), "output should show Temp metric");
     assert!(stdout.contains("Network"), "output should show Network metric");
+    assert!(stdout.contains("USB"), "output should show USB metric");
 }
 
 #[test]
@@ -68,6 +69,7 @@ fn init_creates_config_file() {
 
     let content = std::fs::read_to_string(&tmp).unwrap_or_default();
     assert!(content.contains("threshold"), "config should contain threshold settings");
+    assert!(content.contains("[usb]"), "config should contain the usb section");
     let _ = std::fs::remove_file(&tmp);
 }
 

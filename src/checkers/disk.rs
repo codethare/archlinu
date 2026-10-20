@@ -71,6 +71,10 @@ impl Checker for Disk {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, _sys: &SysSnapshot) -> Result<Option<Alert>, super::CheckerError> {
         self.disks.refresh(false);
         let Some((mount, used, total)) = self.max_usage(&self.disks) else {

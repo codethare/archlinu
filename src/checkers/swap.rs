@@ -20,6 +20,10 @@ impl Checker for Swap {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, sys: &SysSnapshot) -> Result<Option<Alert>, super::CheckerError> {
         let total = sys.swap_total;
         if total == 0 {

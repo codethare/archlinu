@@ -122,6 +122,10 @@ impl Checker for Battery {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, _sys: &SysSnapshot) -> Result<Option<Alert>, super::CheckerError> {
         // Re-scan for newly hotplugged batteries if none were found initially
         if self.paths.is_empty() {

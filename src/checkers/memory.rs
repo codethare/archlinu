@@ -20,6 +20,10 @@ impl Checker for Memory {
         self.cfg.cooldown_secs
     }
 
+    fn recovery_notification(&self) -> bool {
+        true
+    }
+
     fn check(&mut self, sys: &SysSnapshot) -> Result<Option<Alert>, super::CheckerError> {
         let total = sys.mem_total;
         if total == 0 {
